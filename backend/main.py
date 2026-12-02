@@ -1,5 +1,6 @@
 
 from fastapi import FastAPI
+from backend.schemas import UserRegistration
 
 # Create our application
 app = FastAPI(
@@ -24,4 +25,18 @@ def health_check():
     return {
         "status": "healthy",
         "application": "The Social Buzz"
+    }
+
+
+# User registration endpoint
+@app.post("/register")
+def register_user(user: UserRegistration):
+
+    return {
+        "message": "Registration information received successfully!",
+        "user": {
+            "full_name": user.full_name,
+            "email": user.email,
+            "account_type": user.account_type
+        }
     }
