@@ -1,6 +1,6 @@
-
 from fastapi import FastAPI
 from backend.schemas import UserRegistration
+from backend.security import hash_password
 
 # Create our application
 app = FastAPI(
@@ -31,6 +31,8 @@ def health_check():
 # User registration endpoint
 @app.post("/register")
 def register_user(user: UserRegistration):
+    secured_password = hash_password(user.password)
+
 
     return {
         "message": "Registration information received successfully!",
@@ -38,5 +40,6 @@ def register_user(user: UserRegistration):
             "full_name": user.full_name,
             "email": user.email,
             "account_type": user.account_type
-        }
+        },
+         "password_secured": secured_password != user.password
     }

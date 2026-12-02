@@ -1,4 +1,3 @@
-
 from pwdlib import PasswordHash
 
 # Create our password hashing tool
