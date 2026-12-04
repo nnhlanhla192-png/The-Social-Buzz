@@ -1,6 +1,8 @@
 from fastapi import FastAPI
 from backend.schemas import UserRegistration
 from backend.security import hash_password
+from fastapi import FastAPI, HTTPException
+from backend.database import initialize_database, create_user
 
 # Create our application
 app = FastAPI(
@@ -8,6 +10,7 @@ app = FastAPI(
     description="Backend API for The Social Buzz platform",
     version="1.0.0"
 )
+initialize_database()
 
 
 # Homepage endpoint
@@ -28,18 +31,27 @@ def health_check():
     }
 
 
-# User registration endpoint
 @app.post("/register")
 def register_user(user: UserRegistration):
+
     secured_password = hash_password(user.password)
 
+    result = create_user(
+        user.full_name,
+        user.email,
+        secured_password,
+        user.account_type
+    )
+
+    if not result:
+        raise HTTPException(
+            status_code=409,
+            detail="Email address is already registered."
+        )
 
     return {
-        "message": "Registration information received successfully!",
-        "user": {
-            "full_name": user.full_name,
-            "email": user.email,
-            "account_type": user.account_type
-        },
-         "password_secured": secured_password != user.password
+        "message": "Registration successful!",
+        "full_name": user.full_name,
+        "email": user.email,
+        "account_type": user.account_type
     }
